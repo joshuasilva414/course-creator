@@ -263,7 +263,7 @@ export default function CoursePage() {
                   {activeTab === "markdown" && (
                     <div className="prose-content">
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                        {currentContent.content}
+                        {cleanMarkdown(currentContent.content)}
                       </ReactMarkdown>
                     </div>
                   )}
@@ -376,4 +376,9 @@ function VideoScriptView({ content }: { content: string }) {
   } catch {
     return <p className="text-muted">Unable to parse video script.</p>;
   }
+}
+
+function cleanMarkdown(content: string) {
+  // Remove the first h1 heading if it appears at the start of the file
+  return content.replace(/^#\s+[^\n]+(\n+|$)/, "");
 }

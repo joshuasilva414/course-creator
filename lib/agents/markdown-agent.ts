@@ -21,7 +21,8 @@ Rules:
 - Add practical tips in blockquotes
 - End with a brief summary section
 - Target length: 800-1500 words
-- Do NOT include exercise/quiz sections — those are handled separately`,
+- Do NOT include exercise/quiz sections — those are handled separately
+- Do NOT include the lesson title as a heading — it is rendered by the UI`,
     prompt: `Write a complete Markdown lesson for "${input.lesson.title}" in the unit "${input.unitTitle}" of the course "${input.courseTopic}".
 
 Key concepts to cover:
