@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CourseForge AI
+
+![CourseForge AI](https://placehold.co/1200x400/png?text=CourseForge+AI)
+
+**CourseForge AI** is an intelligent course generation platform that empowers educators and creators to build comprehensive curriculums in seconds. Just describe your topic, and our AI agents will orchestrate the creation of lessons, interactive quizzes, video scripts, and reading materials.
+
+## Features
+
+- 🧠 **AI-Powered Curriculum Design**: Instantly generate structured modules and lessons tailored to any skill level.
+- 📚 **Multi-Modal Content Generation**:
+  - **Durable Workflows**: robust, long-running processes that handle complex content generation.
+  - **Video Scripts**: Ready-to-record scripts for video lessons.
+  - **Interactive Quizzes**: Engaging assessments to test learner knowledge.
+  - **Reading Materials**: Detailed markdown articles for in-depth learning.
+- 🔐 **Secure Authentication**: Integrated with Better Auth for secure user management.
+- 🎨 **Modern UI**: Built with Next.js 15, Tailwind CSS v4, and a clean, responsive design.
+
+## Tech Stack
+
+- **Framework**: [Next.js 15](https://nextjs.org/) (App Router)
+- **Language**: [TypeScript](https://www.typescriptlang.org/)
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
+- **Database**: [Turso](https://turso.tech/) (LibSQL) + [Drizzle ORM](https://orm.drizzle.team/)
+- **AI & Workflow**: [Vercel AI SDK](https://sdk.vercel.ai/docs), [OpenAI](https://openai.com/), and [Vercel Workflow](https://vercel.com/docs/workflow)
+- **Authentication**: [Better Auth](https://better-auth.com/)
 
 ## Getting Started
 
-First, run the development server:
+Follow these steps to set up the project locally.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### Prerequisites
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Node.js 18+
+- pnpm (recommended) or npm/yarn
+- A [Turso](https://turso.tech/) database
+- An [OpenAI](https://openai.com/) API key
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Installation
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1.  **Clone the repository:**
 
-## Learn More
+    ```bash
+    git clone https://github.com/joshuasilva414/course-creator.git
+    cd course-creator
+    ```
 
-To learn more about Next.js, take a look at the following resources:
+2.  **Install dependencies:**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+    ```bash
+    pnpm install
+    ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3.  **Environment Setup:**
 
-## Deploy on Vercel
+    Copy the example environment file and update it with your credentials:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+    ```bash
+    cp .env.example .env.local
+    ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+    Open `.env.local` and fill in the following:
+
+    ```env
+    TURSO_DATABASE_URL=libsql://your-db.turso.io
+    TURSO_AUTH_TOKEN=your-turso-token
+    BETTER_AUTH_SECRET=your-random-secret
+    BETTER_AUTH_URL=http://localhost:3000
+    OPENAI_API_KEY=sk-your-openai-key
+    ```
+
+4.  **Database Setup:**
+
+    Push the database schema to your Turso instance:
+
+    ```bash
+    pnpm drizzle-kit push
+    ```
+
+5.  **Run the application:**
+
+    ```bash
+    pnpm dev
+    ```
+
+    Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## Project Structure
+
+- \`app/\`: Next.js App Router pages and API routes.
+- \`lib/\`: Shared utilities, database schema, and AI agents.
+  - \`agents/\`: Specialized AI agents for different content types.
+  - \`workflows/\`: Durable workflow definitions.
+  - \`db/\`: Drizzle ORM configuration and schema.
+- \`public/\`: Static assets.
+
+## License
+
+[MIT](LICENSE)
