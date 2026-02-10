@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { InteractiveView } from "./interactive-view";
 
 type LessonContentItem = {
   id: string;
@@ -132,9 +134,12 @@ export default function CoursePage() {
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
         <div className="text-center">
           <p className="text-lg font-semibold">{error || "Course not found"}</p>
-          <a href="/" className="mt-4 inline-block text-accent hover:underline">
+          <Link
+            href="/"
+            className="mt-4 inline-block text-accent hover:underline"
+          >
             ← Back to home
-          </a>
+          </Link>
         </div>
       </div>
     );
@@ -153,9 +158,9 @@ export default function CoursePage() {
       {/* Header */}
       <header className="border-b border-border px-6 py-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <a href="/" className="text-lg font-semibold tracking-tight">
+          <Link href="/" className="text-lg font-semibold tracking-tight">
             CourseForge AI
-          </a>
+          </Link>
           <div className="flex items-center gap-3">
             {course.status === "generating" && (
               <span className="flex items-center gap-2 text-sm text-accent">
@@ -371,127 +376,4 @@ function VideoScriptView({ content }: { content: string }) {
   } catch {
     return <p className="text-muted">Unable to parse video script.</p>;
   }
-}
-
-function InteractiveView({ content }: { content: string }) {
-  const [revealed, setRevealed] = useState<Record<number, boolean>>({});
-
-  let data: {
-    exercises?: {
-      type: string;
-      question: string;
-      difficulty: string;
-      context?: string;
-      options?: { label: string; isCorrect: boolean; explanation: string }[];
-      starterCode?: string;
-      solutionCode?: string;
-      expectedAnswer?: string;
-      hints?: string[];
-    }[];
-  } | null = null;
-
-  try {
-    data = JSON.parse(content);
-  } catch {
-    return <p className="text-muted">Unable to parse exercises.</p>;
-  }
-
-  if (!data?.exercises) {
-    return <p className="text-muted">No exercises available.</p>;
-  }
-
-  return (
-    <div className="space-y-6">
-      {data.exercises.map((exercise, i) => (
-        <div key={i} className="rounded-xl border border-border bg-card p-5">
-          <div className="flex items-center gap-2 mb-3">
-            <span
-              className={`text-xs px-2 py-0.5 rounded font-semibold uppercase tracking-wider ${
-                exercise.difficulty === "easy"
-                  ? "bg-green-500/15 text-green-400"
-                  : exercise.difficulty === "medium"
-                    ? "bg-yellow-500/15 text-yellow-400"
-                    : "bg-red-500/15 text-red-400"
-              }`}
-            >
-              {exercise.difficulty}
-            </span>
-            <span className="text-xs text-muted uppercase tracking-wider">
-              {exercise.type.replace("_", " ")}
-            </span>
-          </div>
-
-          <p className="font-medium mb-3">{exercise.question}</p>
-
-          {exercise.context && (
-            <pre className="bg-background rounded-lg p-3 text-sm mb-3 overflow-x-auto border border-border">
-              <code>{exercise.context}</code>
-            </pre>
-          )}
-
-          {exercise.options && (
-            <ul className="space-y-2 mb-3">
-              {exercise.options.map((opt, j) => (
-                <li
-                  key={j}
-                  className={`text-sm p-3 rounded-lg border ${
-                    revealed[i] && opt.isCorrect
-                      ? "border-green-500/40 bg-green-500/10"
-                      : "border-border"
-                  }`}
-                >
-                  {opt.label}
-                  {revealed[i] && (
-                    <p className="text-xs text-muted mt-1">{opt.explanation}</p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {exercise.starterCode && (
-            <div className="mb-3">
-              <p className="text-xs text-muted mb-1 uppercase tracking-wider font-semibold">
-                Starter Code
-              </p>
-              <pre className="bg-background rounded-lg p-3 text-sm overflow-x-auto border border-border">
-                <code>{exercise.starterCode}</code>
-              </pre>
-            </div>
-          )}
-
-          {revealed[i] && exercise.solutionCode && (
-            <div className="mb-3">
-              <p className="text-xs text-muted mb-1 uppercase tracking-wider font-semibold">
-                Solution
-              </p>
-              <pre className="bg-background rounded-lg p-3 text-sm overflow-x-auto border border-border">
-                <code>{exercise.solutionCode}</code>
-              </pre>
-            </div>
-          )}
-
-          {exercise.hints && !revealed[i] && (
-            <details className="text-sm text-muted mb-3">
-              <summary className="cursor-pointer hover:text-foreground">
-                Show hints
-              </summary>
-              <ul className="mt-2 space-y-1 pl-4 list-disc">
-                {exercise.hints.map((h, j) => (
-                  <li key={j}>{h}</li>
-                ))}
-              </ul>
-            </details>
-          )}
-
-          <button
-            onClick={() => setRevealed((prev) => ({ ...prev, [i]: !prev[i] }))}
-            className="text-sm text-accent hover:underline cursor-pointer"
-          >
-            {revealed[i] ? "Hide answer" : "Reveal answer"}
-          </button>
-        </div>
-      ))}
-    </div>
-  );
 }
