@@ -49,12 +49,10 @@ const steps = [
 
 export default function Home() {
   const [topic, setTopic] = useState("");
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const { data: session } = useSession();
 
-  async function handleGenerate() {
+  function handleGenerate() {
     if (!session) {
       router.push("/auth");
       return;
@@ -62,41 +60,11 @@ export default function Home() {
 
     if (!topic.trim()) return;
 
-    setIsGenerating(true);
-    setError(null);
-
-    try {
-      const res = await fetch("/api/courses/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic: topic.trim() }),
-      });
-
-      if (res.status === 401) {
-        router.push("/auth");
-        return;
-      }
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to start generation");
-      }
-
-      router.push(`/courses/${data.courseId}`);
-      setIsGenerating(false);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong. Please try again.",
-      );
-      setIsGenerating(false);
-    }
+    router.push(`/create?topic=${encodeURIComponent(topic.trim())}`);
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "Enter" && !isGenerating) {
+    if (e.key === "Enter") {
       handleGenerate();
     }
   }
@@ -165,44 +133,15 @@ export default function Home() {
             onChange={(e) => setTopic(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="e.g., Introduction to Quantum Computing"
-            disabled={isGenerating}
-            className="flex-1 rounded-xl border border-border bg-card px-5 py-3.5 text-foreground placeholder:text-muted/60 outline-none focus:border-muted transition-colors disabled:opacity-50"
+            className="flex-1 rounded-xl border border-border bg-card px-5 py-3.5 text-foreground placeholder:text-muted/60 outline-none focus:border-muted transition-colors"
           />
           <button
             onClick={handleGenerate}
-            disabled={isGenerating}
-            className="rounded-xl bg-accent px-6 py-3.5 font-medium text-white hover:bg-accent-hover transition-colors shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="rounded-xl bg-accent px-6 py-3.5 font-medium text-white hover:bg-accent-hover transition-colors shrink-0 cursor-pointer"
           >
-            {isGenerating ? (
-              <span className="flex items-center gap-2">
-                <svg
-                  className="animate-spin h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                  />
-                </svg>
-                Creating...
-              </span>
-            ) : (
-              "Create Course"
-            )}
+            Create Course
           </button>
         </div>
-
-        {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
       </section>
 
       {/* Features */}
@@ -262,15 +201,13 @@ export default function Home() {
               onChange={(e) => setTopic(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Describe your course topic..."
-              disabled={isGenerating}
-              className="flex-1 rounded-xl border border-border bg-background px-5 py-3.5 text-foreground placeholder:text-muted/60 outline-none focus:border-muted transition-colors disabled:opacity-50"
+              className="flex-1 rounded-xl border border-border bg-background px-5 py-3.5 text-foreground placeholder:text-muted/60 outline-none focus:border-muted transition-colors"
             />
             <button
               onClick={handleGenerate}
-              disabled={isGenerating}
-              className="rounded-xl bg-accent px-6 py-3.5 font-medium text-white hover:bg-accent-hover transition-colors shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="rounded-xl bg-accent px-6 py-3.5 font-medium text-white hover:bg-accent-hover transition-colors shrink-0 cursor-pointer"
             >
-              {isGenerating ? "Creating..." : "Get Started"}
+              Get Started
             </button>
           </div>
         </div>

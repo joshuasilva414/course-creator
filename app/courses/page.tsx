@@ -57,7 +57,7 @@ export default function CoursesPage() {
           <Link href="/" className="text-lg font-semibold tracking-tight">
             CourseForge AI
           </Link>
-          <Link href="/" className="text-sm text-accent hover:underline">
+          <Link href="/create" className="text-sm text-accent hover:underline">
             + New Course
           </Link>
         </div>
@@ -96,7 +96,7 @@ export default function CoursesPage() {
             <div className="text-5xl mb-4">📚</div>
             <p className="text-lg text-muted mb-4">No courses yet</p>
             <Link
-              href="/"
+              href="/create"
               className="inline-flex items-center gap-2 bg-accent text-white px-6 py-3 rounded-xl font-semibold hover:brightness-110 transition-all"
             >
               Create your first course

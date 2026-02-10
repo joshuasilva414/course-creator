@@ -71,6 +71,8 @@ export const courses = sqliteTable("courses", {
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),
+  level: text("level"),
+  tone: text("tone"),
 });
 
 // ── Units ────────────────────────────────────────────────

@@ -11,13 +11,15 @@ import {
 } from "@/lib/workflows/course-generation/db-operations";
 
 export async function courseGenerationWorkflow(
-  topic: string,
+  input: { detailedTopic: string; contentTypes: string[] },
   courseId: string,
 ) {
   "use workflow";
 
+  const { detailedTopic, contentTypes } = input;
+
   // 1. Generate course outline
-  const outline = await generateCourseOutline(topic);
+  const outline = await generateCourseOutline(detailedTopic);
 
   // 2. Update course with generated title/description
   await updateCourseStatus(
@@ -63,14 +65,14 @@ export async function courseGenerationWorkflow(
   for (const { unitDef } of unitRecords) {
     // Generate lesson plans for this unit (with context from previous units)
     const lessonPlans = await generateLessonPlans({
-      courseTopic: topic,
+      courseTopic: detailedTopic,
       unitTitle: unitDef.title,
       unitSummary: unitDef.summary,
       lessons: unitDef.lessons,
       previousUnitSummaries: unitSummaries,
     });
 
-    // Process each lesson — modality agents run in parallel
+    // Process each lesson — modality agents run in parallel if selected
     for (
       let lessonIndex = 0;
       lessonIndex < lessonPlans.lessons.length;
@@ -78,39 +80,52 @@ export async function courseGenerationWorkflow(
     ) {
       const lessonPlan = lessonPlans.lessons[lessonIndex];
 
-      // Find the lesson ID — we need to look it up since we created stubs earlier
-      // For now, we can derive it from the unit's lesson order
+      // Find the lesson ID
       const lessonId = await getLessonIdByOrder(unitDef, lessonIndex, courseId);
 
-      // Run all 3 modality agents in parallel
-      const [markdown, videoScript, interactive] = await Promise.all([
-        generateMarkdownLesson({
-          courseTopic: topic,
-          unitTitle: unitDef.title,
-          lesson: lessonPlan,
-        }),
-        generateVideoScript({
-          courseTopic: topic,
-          unitTitle: unitDef.title,
-          lesson: lessonPlan,
-        }),
-        generateInteractiveContent({
-          courseTopic: topic,
-          unitTitle: unitDef.title,
-          lesson: lessonPlan,
-        }),
-      ]);
+      // Prepare promises for parallel execution based on contentTypes
+      const tasks: Promise<any>[] = [];
 
-      // Save all content to DB in parallel
-      await Promise.all([
-        saveLessonContent(lessonId, "markdown", markdown),
-        saveLessonContent(
-          lessonId,
-          "video_script",
-          JSON.stringify(videoScript),
-        ),
-        saveLessonContent(lessonId, "interactive", JSON.stringify(interactive)),
-      ]);
+      // Markdown (Reading Materials)
+      if (contentTypes.includes("markdown")) {
+        tasks.push(
+          generateMarkdownLesson({
+            courseTopic: detailedTopic,
+            unitTitle: unitDef.title,
+            lesson: lessonPlan,
+          }).then((content) =>
+            saveLessonContent(lessonId, "markdown", content),
+          ),
+        );
+      }
+
+      // Video Script
+      if (contentTypes.includes("video")) {
+        tasks.push(
+          generateVideoScript({
+            courseTopic: detailedTopic,
+            unitTitle: unitDef.title,
+            lesson: lessonPlan,
+          }).then((script) =>
+            saveLessonContent(lessonId, "video_script", JSON.stringify(script)),
+          ),
+        );
+      }
+
+      // Interactive / Quiz
+      if (contentTypes.includes("quiz")) {
+        tasks.push(
+          generateInteractiveContent({
+            courseTopic: detailedTopic,
+            unitTitle: unitDef.title,
+            lesson: lessonPlan,
+          }).then((content) =>
+            saveLessonContent(lessonId, "interactive", JSON.stringify(content)),
+          ),
+        );
+      }
+
+      await Promise.all(tasks);
     }
 
     // Collect summaries for next unit's context
